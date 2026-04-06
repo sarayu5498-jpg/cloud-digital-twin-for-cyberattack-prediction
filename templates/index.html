@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cloud Digital Twin</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: linear-gradient(to right, #141e30, #243b55);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            margin: 20px auto;
+            width: 320px;
+            border-radius: 12px;
+        }
+
+        .high { color: red; }
+        .low { color: lightgreen; }
+    </style>
+</head>
+
+<body>
+
+<h1>🚀 Cloud Digital Twin System</h1>
+
+<div class="card">
+    <h2 id="attack">Loading...</h2>
+    <h3 id="confidence"></h3>
+</div>
+
+<div class="card">
+    <p>CPU: <span id="cpu"></span></p>
+    <p>Memory: <span id="memory"></span></p>
+    <p>Network: <span id="network"></span></p>
+</div>
+
+<script>
+function getPrediction() {
+    fetch("/predict")
+    .then(res => res.json())
+    .then(data => {
+
+        document.getElementById("attack").innerHTML =
+            "Attack: " + data.attack;
+
+        document.getElementById("confidence").innerHTML =
+            "Confidence: " + data.confidence + "%";
+
+        document.getElementById("cpu").innerHTML = data.cpu.toFixed(2);
+        document.getElementById("memory").innerHTML = data.memory.toFixed(2);
+        document.getElementById("network").innerHTML = data.network.toFixed(2);
+
+        if(data.attack.includes("NORMAL")) {
+            document.getElementById("attack").className = "low";
+        } else {
+            document.getElementById("attack").className = "high";
+        }
+    });
+}
+
+// 🔥 AUTO RUN WHEN PAGE LOADS
+window.onload = function() {
+    getPrediction();
+
+    // 🔁 Auto refresh every 3 seconds
+    setInterval(getPrediction, 3000);
+};
+</script>
+
+</body>
+</html>
